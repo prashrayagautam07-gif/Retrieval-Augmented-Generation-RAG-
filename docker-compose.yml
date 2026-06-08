@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  rag-assistant:
+    build: .
+    container_name: rag_assistant
+    ports:
+      - "8000:8000"
+    environment:
+      # Automatically map standard Docker internal IP to Ollama on the host
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    volumes:
+      # Persist SQLite databases across container restarts
+      - ./backend/vector_store.db:/app/backend/vector_store.db
+      - ./backend/users.db:/app/backend/users.db
+      # Mount the .env file
+      - ./backend/.env:/app/backend/.env
+    restart: unless-stopped
+    
+    # Optional: If you want to run Ollama inside docker-compose as well, 
+    # you can uncomment the block below and change OLLAMA_HOST to http://ollama:11434
+    
+  # ollama:
+  #   image: ollama/ollama
+  #   container_name: ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   restart: unless-stopped
+
+# volumes:
+#   ollama_data:
